@@ -31,7 +31,12 @@ Jan 2027 only: never put July 2027 team data in here.
 
    The page updates on GitHub Pages within a minute or two. Check it on your phone.
 
-## Weekly cash bonus
+## Weekly incentive (a different one each week)
+
+When a new week's incentive is announced, add it to `WEEK_RULES` in `index.html`
+(week number, name, prize text and the rule). Until it's added, the page shows
+"Details coming soon" for that week, but it still counts the tickets.
+
 
 Team weeks run Monday to Sunday (Week 1 = w/c 19 Oct). `weekly.json` keeps each code's
 ticket total at the start of the week. "This week" = tickets now minus that Monday number.
@@ -49,4 +54,5 @@ counts might be off.
   in this folder.
 
 The finished one-off incentives (Week 4, New Promoter, Merch) are fixed lists in `index.html`.
+Tickets sold before joining (`PRE_JOIN`, currently Ava's 23) count on that promoter's row only, not in team totals.
 The Links & codes roster (first name, code, state) is also in `index.html`.

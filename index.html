@@ -197,7 +197,10 @@ const STATES = ["Adelaide","Brisbane","Perth","Melbourne","Sydney"];
 /* ---------- RULES ---------- */
 const TIER_AT = 20, RATE_LOW = 5, RATE_HIGH = 7.5, FREE_EVERY = 5;
 const commission = t => t <= TIER_AT ? t*RATE_LOW : TIER_AT*RATE_LOW + (t-TIER_AT)*RATE_HIGH;
-const bonus = r => Math.floor(r.tickets / FREE_EVERY);          /* normal free tickets only */
+/* Tickets a promoter sold on their own code before joining the team (fixed, Jan 2027 event).
+   They count for that promoter (leaderboard, tickets earnt) but not for team totals. */
+const PRE_JOIN = {"AVA10DG|Melbourne":23};
+const bonus = r => Math.floor(r.own / FREE_EVERY);
 const cash5 = t => t>=10 ? 100 : t>=3 ? t*10 : t===2 ? 25 : 0;
 /* Finished one-off incentives, frozen: tickets per code|state in each incentive window */
 const W4 = {"NIIXDG|Sydney":1,"TWISTEDDG|Sydney":4,"RODSTICKDG|Sydney":4,"SARAHLOVESYOUDG|Perth":2,"IMMYDG|Brisbane":2,"DJTRAXONDG|Perth":1};
@@ -207,11 +210,23 @@ const key = r => r.code+"|"+r.state;
 const CASH_PRIZE = "2 sales = $25 · 3 = $30 · 4 = $40 · then $10 more per sale up to $100 for 10+ · 5+ sales = VIP upgrade on top";
 const cashWin = n => n>=2 ? "$"+cash5(n)+" cash"+(n>=5?" + VIP upgrade":"") : null;
 const weekDates = l => (l.match(/\((.*)\)/)||[])[1] || "";
+const weekNum = l => +((l.match(/Week (\d+)/)||[])[1]||0);
+/* ---------- WEEKLY INCENTIVES: a different one each week. Add the new week here when it's announced.
+   win(n) gets that promoter's tickets for the week and returns the prize, or null. ---------- */
+const WEEK_RULES = {
+  5:{name:"Cash Bonus", prize:CASH_PRIZE, win:cashWin},
+  6:{name:"Cash Bonus", prize:CASH_PRIZE, win:cashWin},
+};
+const weekIncentive = (label, count, live) => {
+  const n = weekNum(label), rule = WEEK_RULES[n];
+  const dates = weekDates(label) + (live ? " · this week, updates each refresh" : " · final");
+  return rule
+    ? {title:`Week ${n} ${rule.name}`, ends:dates, prize:rule.prize, win:r=>rule.win(count(r)), by:count}
+    : {title:`Week ${n} Incentive`, ends:dates, prize:"Details coming soon.", win:()=>null, by:count, soon:true};
+};
 const INCENTIVES = [
-  {title:WEEK_LABEL.replace(/ \(.*/,"")+" Cash Bonus", ends:weekDates(WEEK_LABEL)+" · this week, updates each refresh", prize:CASH_PRIZE,
-   win:r => cashWin(r.week), by:r=>r.week},
-  ...PAST_WEEKS.map(w=>({title:w.label.replace(/ \(.*/,"")+" Cash Bonus", ends:weekDates(w.label)+" · final", prize:CASH_PRIZE,
-   win:r => cashWin(w.counts[key(r)]||0), by:r=>w.counts[key(r)]||0})),
+  weekIncentive(WEEK_LABEL, r=>r.week, true),
+  ...PAST_WEEKS.map(w=>weekIncentive(w.label, r=>w.counts[key(r)]||0, false)),
   {title:"Week 4 Incentive", ends:"Mon 9 Nov to Sun 15 Nov",
    prize:"3–5 tickets = $50 cash · 6+ tickets = $100 cash · 5+ tickets = in the draw for a backstage pass (one winner per state)",
    win:r => {const n=W4[key(r)]||0; return n>=6 ? "$100 cash + backstage draw" : n>=5 ? "$50 cash + backstage draw" : n>=3 ? "$50 cash" : null}, by:r=>W4[key(r)]||0},
@@ -227,8 +242,8 @@ const money = n => "$" + n.toLocaleString("en-AU",{minimumFractionDigits:2,maxim
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.getElementById("asof").textContent = AS_OF;
 
-const rows = SALES.filter(r=>r.tickets>0).map(r=>({...r,comm:commission(r.tickets),bon:bonus(r)}))
-  .sort((a,b)=>b.tickets-a.tickets || b.last7-a.last7 || a.code.localeCompare(b.code));
+const rows = SALES.filter(r=>r.tickets>0).map(r=>{const pre=PRE_JOIN[r.code+"|"+r.state]||0, own=r.tickets+pre; return {...r,pre,own,comm:commission(own),bon:Math.floor(own/FREE_EVERY)};})
+  .sort((a,b)=>b.own-a.own || b.last7-a.last7 || a.code.localeCompare(b.code));
 const tot = rows.reduce((a,r)=>({t:a.t+r.tickets,l:a.l+r.last7,w:a.w+r.week}),{t:0,l:0,w:0});
 
 document.getElementById("tiles").innerHTML = [
@@ -241,7 +256,7 @@ document.getElementById("board").innerHTML = rows.map((r,i)=>{
   return `<tr class="${i<3?"top":""}">
     <td class="rank">${i+1}</td>
     <td><div class="name">${esc(r.code)}</div><span class="pill">${esc(r.state)}</span></td>
-    <td class="num">${r.tickets}</td>
+    <td class="num">${r.own}${r.pre?`<div class="code">${r.pre} before joining</div>`:""}</td>
     <td class="num">${r.last7}</td>
     <td class="num">${bon}</td></tr>`;
 }).join("");
@@ -262,7 +277,7 @@ document.getElementById("winners").innerHTML = INCENTIVES.map(w=>{
     <div><div class="prize" style="margin-bottom:8px">${esc(w.prize)}</div>
     ${q.length
       ? `<ul>${q.map(r=>`<li><span><b>${esc(r.code)}</b> <span class="code">${esc(r.state)} · ${w.by(r)} tix</span></span><span class="prize">${esc(w.win(r))}</span></li>`).join("")}</ul>`
-      : `<div class="tbatext">No one has qualified yet. Be the first.</div>`}
+      : `<div class="tbatext">${w.soon?"Check back soon.":"No one has qualified yet. Be the first."}</div>`}
     </div></div>`;
 }).join("");
 
