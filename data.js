@@ -30,6 +30,8 @@ const SALES = [
   {code:"SPIKELEVAINDG", state:"Melbourne", name:"Max", tickets:2, last7:0, lastSale:"18 Nov 2026 23:20", week:0},
   {code:"XENODG", state:"Sydney", name:"Jade", tickets:2, last7:0, lastSale:"4 Nov 2026 19:11", week:0},
   {code:"ALBYDG", state:"Sydney", name:"Albert", tickets:1, last7:1, lastSale:"27 Nov 2026 16:39", week:0},
+  {code:"ELIZABETHDG", state:"Perth", name:"Misha", tickets:1, last7:1, lastSale:"27 Nov 2026 21:03", week:0},
+  {code:"YASHIDG", state:"Melbourne", name:"Yashaswi", tickets:1, last7:1, lastSale:"29 Nov 2026 21:37", week:0},
   {code:"AVA10DG", state:"Melbourne", name:"Ava", tickets:1, last7:0, lastSale:"16 Nov 2026 19:09", week:0},
   {code:"CHARLYBDG", state:"Brisbane", name:"Charly", tickets:1, last7:0, lastSale:"19 Nov 2026 16:43", week:0},
   {code:"DJTRAXONDG", state:"Perth", name:"Jaxon", tickets:1, last7:0, lastSale:"12 Nov 2026 19:44", week:0},
@@ -39,6 +41,6 @@ const SALES = [
 ];
 /* Finished weekly cash bonus weeks: tickets per code|state that week */
 const PAST_WEEKS = [
-  {label:"Week 6 (23–29 Nov)", counts:{"ALBYDG|Sydney": 1, "CARMENDG|Perth": 2, "CHRISTYLEUNGDG|Sydney": 4, "DUNEEDG|Melbourne": 2, "EMILYDG|Sydney": 4, "IS4BELXODG|Sydney": 5, "NICSDG|Melbourne": 2, "PABLORCDG|Melbourne": 2, "TDOGDG|Brisbane": 3}},
+  {label:"Week 6 (23–29 Nov)", counts:{"ALBYDG|Sydney": 1, "CARMENDG|Perth": 2, "CHRISTYLEUNGDG|Sydney": 4, "DUNEEDG|Melbourne": 2, "ELIZABETHDG|Perth": 1, "EMILYDG|Sydney": 4, "IS4BELXODG|Sydney": 5, "NICSDG|Melbourne": 2, "PABLORCDG|Melbourne": 2, "TDOGDG|Brisbane": 3, "YASHIDG|Melbourne": 1}},
   {label:"Week 5 (16–22 Nov)", counts:{"AVA10DG|Melbourne": 1, "CHARLYBDG|Brisbane": 1, "SIENNAFGDG|Melbourne": 2, "SPIKELEVAINDG|Melbourne": 2, "SR2211DG|Melbourne": 4}},
 ];

@@ -8,6 +8,7 @@
   "CHRISTYLEUNGDG|Sydney": 4,
   "DJTRAXONDG|Perth": 1,
   "DUNEEDG|Melbourne": 2,
+  "ELIZABETHDG|Perth": 1,
   "EMILYDG|Sydney": 4,
   "IMDYLANDDG|Sydney": 2,
   "IMMYDG|Brisbane": 3,
@@ -32,7 +33,8 @@
   "TDOGDG|Brisbane": 3,
   "TOMSDG|Brisbane": 1,
   "TWISTEDDG|Sydney": 4,
-  "XENODG|Sydney": 2
+  "XENODG|Sydney": 2,
+  "YASHIDG|Melbourne": 1
  },
  "last_refresh": {
   "at": "2026-11-30T12:56",
@@ -45,6 +47,7 @@
    "CHRISTYLEUNGDG|Sydney": 4,
    "DJTRAXONDG|Perth": 1,
    "DUNEEDG|Melbourne": 2,
+   "ELIZABETHDG|Perth": 1,
    "EMILYDG|Sydney": 4,
    "IMDYLANDDG|Sydney": 2,
    "IMMYDG|Brisbane": 3,
@@ -69,7 +72,8 @@
    "TDOGDG|Brisbane": 3,
    "TOMSDG|Brisbane": 1,
    "TWISTEDDG|Sydney": 4,
-   "XENODG|Sydney": 2
+   "XENODG|Sydney": 2,
+   "YASHIDG|Melbourne": 1
   }
  },
  "past_weeks": [
@@ -79,11 +83,13 @@
     "CARMENDG|Perth": 2,
     "CHRISTYLEUNGDG|Sydney": 4,
     "DUNEEDG|Melbourne": 2,
+    "ELIZABETHDG|Perth": 1,
     "EMILYDG|Sydney": 4,
     "IS4BELXODG|Sydney": 5,
     "NICSDG|Melbourne": 2,
     "PABLORCDG|Melbourne": 2,
-    "TDOGDG|Brisbane": 3
+    "TDOGDG|Brisbane": 3,
+    "YASHIDG|Melbourne": 1
    },
    "label": "Week 6 (23\u201329 Nov)"
   },
