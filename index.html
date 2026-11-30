@@ -64,6 +64,7 @@ tr.top .rank{color:var(--hazard)}
 .bar i{display:block;height:100%;background:var(--hazard)}
 .prog small{color:var(--muted);font-size:12px;text-align:right}
 @media (max-width:640px){th,td{padding:10px 8px}}
+@media (max-width:420px){th,td{padding:10px 5px}.rank{width:20px}th{letter-spacing:.03em}}
 .earned{color:var(--good);font-weight:700}
 .pill.vip{color:var(--hazard);border-color:var(--hazard)}
 .states{display:grid;gap:8px}
@@ -207,6 +208,10 @@ const W4 = {"NIIXDG|Sydney":1,"TWISTEDDG|Sydney":4,"RODSTICKDG|Sydney":4,"SARAHL
 const INC = {"NIIXDG|Sydney":4,"LACHIM|Perth":5,"JAMEYDG|Melbourne":4,"SARAHLOVESYOUDG|Perth":2,"OLDDUCKRAVERSDG|Sydney":4,"LENADG|Sydney":3,"IMMYDG|Brisbane":1,"LILADG|Sydney":2,"IMDYLANDDG|Sydney":2,"XENODG|Sydney":2,"CAITRDG|Perth":2,"MRWAUZERDG|Melbourne":1,"LANIDG|Sydney":1,"TOMSDG|Brisbane":1};
 const MERCH = {"JAMEYDG|Melbourne":2,"OLDDUCKRAVERSDG|Sydney":4,"LILADG|Sydney":2,"IMDYLANDDG|Sydney":2,"XENODG|Sydney":2,"CAITRDG|Perth":2,"LANIDG|Sydney":1,"TOMSDG|Brisbane":1};
 const key = r => r.code+"|"+r.state;
+/* Group 2: their own new promoter incentive, Mon 30 Nov to Wed 9 Dec 11:59pm.
+   Value = their tickets before Mon 30 Nov (not counted); only sales from then on count. */
+const GROUP2_BEFORE = {"IS4BELXODG|Sydney":5,"CARMENDG|Perth":2,"TDOGDG|Brisbane":3};
+const g2 = r => key(r) in GROUP2_BEFORE ? Math.max(0, r.tickets - GROUP2_BEFORE[key(r)]) : 0;
 const CASH_PRIZE = "2 sales = $25 · 3 = $30 · 4 = $40 · then $10 more per sale up to $100 for 10+ · 5+ sales = VIP upgrade on top";
 const cashWin = n => n>=2 ? "$"+cash5(n)+" cash"+(n>=5?" + VIP upgrade":"") : null;
 const weekDates = l => (l.match(/\((.*)\)/)||[])[1] || "";
@@ -216,6 +221,7 @@ const weekNum = l => +((l.match(/Week (\d+)/)||[])[1]||0);
 const WEEK_RULES = {
   5:{name:"Cash Bonus", prize:CASH_PRIZE, win:cashWin},
   6:{name:"Cash Bonus", prize:CASH_PRIZE, win:cashWin},
+  7:{name:"Merch Incentive", prize:"4+ tickets this week = free item of merch", win:n => n>=4 ? "Free merch" : null},
 };
 const weekIncentive = (label, count, live) => {
   const n = weekNum(label), rule = WEEK_RULES[n];
@@ -226,6 +232,9 @@ const weekIncentive = (label, count, live) => {
 };
 const INCENTIVES = [
   weekIncentive(WEEK_LABEL, r=>r.week, true),
+  {title:"New Promoter Incentive · Group 2", ends:"Group 2 only · Mon 30 Nov to Wed 9 Dec, 11:59pm · updates each refresh",
+   prize:"3 tickets = free ticket · 5 tickets = VIP ticket (one or the other)",
+   win:r => {const n=g2(r); return n>=5 ? "VIP ticket" : n>=3 ? "Free ticket" : null}, by:g2},
   ...PAST_WEEKS.map(w=>weekIncentive(w.label, r=>w.counts[key(r)]||0, false)),
   {title:"Week 4 Incentive", ends:"Mon 9 Nov to Sun 15 Nov",
    prize:"3–5 tickets = $50 cash · 6+ tickets = $100 cash · 5+ tickets = in the draw for a backstage pass (one winner per state)",
