@@ -10,19 +10,28 @@ Jan 2027 only: never put July 2027 team data in here.
 
 1. **Export.** Open the *DG Discount Code Sales* sheet, go to the **New Team** tab and choose
    File → Download → Comma-separated values (.csv). (The **Data** tab also works: the script keeps
-   only rows whose Team starts with "New team".) Leave the CSV in Downloads. Don't put it in this folder.
+   only rows whose Team starts with "New team".) Also download the **ONBOARDING** tab of
+   *DANIEL'S PROMOTER TEAM 1* and of *DANIEL'S PROMOTER TEAM 2* the same way. Leave all three CSVs
+   in Downloads. Don't put them in this folder (the ONBOARDING ones hold contact details).
 2. **Run the script** from this folder:
 
    ```bash
-   python3 refresh.py ~/Downloads/"DG Discount Code Sales - New Team.csv"
+   python3 refresh.py ~/Downloads/"DG Discount Code Sales - New Team.csv" \
+     --onboarding ~/Downloads/"DANIEL'S PROMOTER TEAM 1 - ONBOARDING.csv" \
+                  ~/Downloads/"DANIEL'S PROMOTER TEAM 2 - ONBOARDING.csv"
    ```
 
    It drops everything except the fields above. It matches sales on code + state only, and checks
    the totals against the tab's own "Tickets:" / "Last 7 days:" line. It works out this week's
    (Mon–Sun) tickets and runs a privacy scan. It stops and writes nothing if any check fails.
    Add `--as-of "2026-11-30 09:15"` if the export was taken earlier than now.
+   With `--onboarding` it also checks the Links & codes roster against both ONBOARDING tabs
+   (it reads only first name, state, code, CODE CREATED and status, and never edits the roster).
 3. **Check.** Open `index.html` in a browser. The tickets total should equal the New Team tab's
    "Tickets:" number. Read any `NOTE` or `WEEK` lines the script printed.
+   Add every `ROSTER MISSING` line to `ROSTER` in `index.html` (`["FirstName","CODE","State"]`).
+   Check each `ROSTER EXTRA` line, then remove it from `ROSTER`. Sort out any
+   `ROSTER CHECK multi-state` code (one roster entry per state it sells in). Do this before pushing.
 4. **Push.**
 
    ```bash
@@ -56,3 +65,7 @@ counts might be off.
 The finished one-off incentives (Week 4, New Promoter, Merch) are fixed lists in `index.html`.
 Tickets sold before joining (`PRE_JOIN`, currently Ava's 23) count on that promoter's row only, not in team totals.
 The Links & codes roster (first name, code, state) is also in `index.html`.
+
+**Roster rule (Jan 2027):** a code goes on the roster once CODE CREATED = TRUE on the team's
+ONBOARDING tab, whether or not they're in the chat. Sign-ups with no code created are not added.
+One entry per state for multi-state promoters. A promoter whose STATUS is Removed comes off.

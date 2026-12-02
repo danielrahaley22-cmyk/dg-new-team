@@ -3,6 +3,7 @@
 
     python3 refresh.py EXPORT.csv              # build data.js from a sheet export
     python3 refresh.py EXPORT.csv --as-of "2026-11-30 09:15"
+    python3 refresh.py EXPORT.csv --onboarding G1.csv G2.csv   # + roster check
     python3 refresh.py --check                 # privacy scan of the repo files
 
 EXPORT.csv is a CSV download of either tab of "DG Discount Code Sales":
@@ -13,6 +14,12 @@ Only code, state, first name, tickets, last 7 days, last sale (+ this
 week's count) are written. Everything else in the export (orders, $,
 status, notes, team, full names, handles) is dropped before it is written.
 Sales are matched on code + state only.
+
+--onboarding G1.csv G2.csv: CSV downloads of the ONBOARDING tab of "DANIEL'S
+PROMOTER TEAM 1" and "DANIEL'S PROMOTER TEAM 2". They hold contact details, so
+they must stay in Downloads (never in this folder). Only NAME (first word),
+STATE, CODE, CODE CREATED and STATUS are read, and only to compare with the
+Links & codes ROSTER in index.html. The ROSTER is never edited automatically.
 """
 import csv, json, re, subprocess, sys
 from datetime import datetime, timedelta
@@ -135,6 +142,76 @@ def roster_keys():
     return {f"{c}|{s}" for _, c, s in json.loads(block.group(1))} if block else set()
 
 
+# ---------------------------------------------------------------- roster check
+ONB_COLS = ["NAME", "STATE", "CODE", "CODE CREATED", "STATUS"]
+
+
+def read_onboarding(path):
+    """Rows of one ONBOARDING tab export: (first name, state, code, created, status). Nothing else is kept."""
+    path = Path(path).expanduser().resolve()
+    downloads = (Path.home() / "Downloads").resolve()
+    if ROOT in path.parents or downloads not in path.parents:
+        sys.exit(f"STOP: {path.name} must be read from Downloads (it holds contact details), not from here.")
+    if not path.exists():
+        sys.exit(f"STOP: {path} not found. Download the ONBOARDING tab as CSV first.")
+    rows = list(csv.reader(path.open(newline="", encoding="utf-8-sig")))
+    hi = next((i for i, r in enumerate(rows) if "CODE" in r and "CODE CREATED" in r), None)
+    if hi is None:
+        sys.exit(f"STOP: {path.name}: no header row with CODE and CODE CREATED. Is this the ONBOARDING tab?")
+    head = [h.strip().upper() for h in rows[hi]]
+    col = {}
+    for want in ONB_COLS:
+        idx = next((i for i, h in enumerate(head) if h == want or (want == "STATUS" and h.startswith("STATUS"))), None)
+        if idx is None:
+            sys.exit(f"STOP: {path.name}: no {want} column.")
+        col[want] = idx
+    out = []
+    for r in rows[hi + 1:]:
+        g = lambda k: r[col[k]].strip() if col[k] < len(r) else ""
+        code = g("CODE").upper()
+        if not code:
+            continue
+        name = g("NAME").split()
+        out.append((name[0] if name else "", g("STATE").title(), code,
+                    g("CODE CREATED").upper() == "TRUE", g("STATUS")))
+    return out
+
+
+def roster_check(paths):
+    html = (ROOT / "index.html").read_text()
+    roster = json.loads(re.search(r"const ROSTER = (\[.*?\]);", html, re.S).group(1))
+    keys = {f"{c}|{s}" for _, c, s in roster}
+    roster_codes = {c for _, c, _ in roster}
+    tab_keys, tab_codes, removed = set(), set(), set()
+    missing, multi = [], []
+    for p in paths:
+        for first, state, code, created, status in read_onboarding(p):
+            if "removed" in status.lower():
+                removed.add(f"{code}|{state}" if state in STATES else code)
+                continue
+            if state in STATES:
+                tab_keys.add(f"{code}|{state}")
+            else:
+                tab_codes.add(code)
+            if not created:
+                continue
+            if state in STATES:
+                if f"{code}|{state}" not in keys:
+                    missing.append(f"{code} / {state} / {first}")
+            elif code not in roster_codes:
+                multi.append(code)
+    for m in sorted(set(missing)):
+        print(f"  ROSTER MISSING {m}")
+    for c in sorted(set(multi)):
+        print(f"  ROSTER CHECK multi-state: {c}")
+    extra = sorted(k for k in keys
+                   if k in removed or k.split("|")[0] in removed
+                   or (k not in tab_keys and k.split("|")[0] not in tab_codes))
+    for k in extra:
+        print(f"  ROSTER EXTRA {k.replace('|', ' / ')}")
+    print(f"Roster check: {len(set(missing))} missing, {len(set(multi))} multi-state to check, {len(extra)} extra.")
+
+
 # ---------------------------------------------------------------- weeks
 def monday_of(dt):
     d = dt.astimezone(TZ)
@@ -219,6 +296,12 @@ def main(argv):
         return 2
     path = Path(argv[0])
     as_of = datetime.now(TZ)
+    onboarding = []
+    if "--onboarding" in argv:
+        i = argv.index("--onboarding")
+        onboarding = [a for a in argv[i + 1:i + 3] if not a.startswith("--")]
+        if len(onboarding) != 2:
+            sys.exit("STOP: --onboarding needs two files: G1.csv G2.csv")
     if "--as-of" in argv:
         as_of = datetime.strptime(argv[argv.index("--as-of") + 1], "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
 
@@ -233,6 +316,10 @@ def main(argv):
     roster = roster_keys()
     for k in sorted(set(sales) - roster):
         print(f"  NOTE {k.replace('|', ' / ')} has sales but is not in the Links & codes roster")
+    if onboarding:
+        roster_check(onboarding)
+    else:
+        print("Roster not checked: add --onboarding G1.csv G2.csv")
 
     st, label, warn = update_weeks(sales, as_of)
     for w in warn:
