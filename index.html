@@ -222,6 +222,7 @@ const WEEK_RULES = {
   5:{name:"Cash Bonus", prize:CASH_PRIZE, win:cashWin},
   6:{name:"Cash Bonus", prize:CASH_PRIZE, win:cashWin},
   7:{name:"Merch Incentive", prize:"1+ ticket this week = $20 merch voucher · 4+ tickets = free item of merch", win:n => n>=4 ? "Free merch + $20 voucher" : n>=1 ? "$20 merch voucher" : null},
+  8:{name:"Cash Bonus", prize:"3+ tickets this week = $50 cash", win:n => n>=3 ? "$50 cash" : null},
 };
 const weekIncentive = (label, count, live) => {
   const n = weekNum(label), rule = WEEK_RULES[n];
