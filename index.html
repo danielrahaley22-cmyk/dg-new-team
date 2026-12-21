@@ -235,10 +235,12 @@ const weekIncentive = (label, count, live) => {
 };
 const INCENTIVES = [
   weekIncentive(WEEK_LABEL, r=>r.week, true),
+  /* finished cards newest first: weeks ending after 9 Dec, then Group 2 (ended Wed 9 Dec), then older weeks */
+  ...PAST_WEEKS.filter(w=>weekNum(w.label)>=8).map(w=>weekIncentive(w.label, r=>w.counts[key(r)]||0, false)),
   {title:"New Promoter Incentive · Group 2", ends:"Group 2 only · Mon 30 Nov to Wed 9 Dec, 11:59pm · final",
    prize:"3 tickets = free ticket · 5 tickets = VIP ticket (one or the other)",
    win:r => {const n=g2(r); return n>=5 ? "VIP ticket" : n>=3 ? "Free ticket" : null}, by:g2},
-  ...PAST_WEEKS.map(w=>weekIncentive(w.label, r=>w.counts[key(r)]||0, false)),
+  ...PAST_WEEKS.filter(w=>weekNum(w.label)<8).map(w=>weekIncentive(w.label, r=>w.counts[key(r)]||0, false)),
   {title:"Week 4 Incentive", ends:"Mon 9 Nov to Sun 15 Nov",
    prize:"3–5 tickets = $50 cash · 6+ tickets = $100 cash · 5+ tickets = in the draw for a backstage pass (one winner per state)",
    win:r => {const n=W4[key(r)]||0; return n>=6 ? "$100 cash + backstage draw" : n>=5 ? "$50 cash + backstage draw" : n>=3 ? "$50 cash" : null}, by:r=>W4[key(r)]||0},
