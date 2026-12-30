@@ -114,6 +114,56 @@ footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);paddin
   .srow{grid-template-columns:76px 1fr 100px}
   .week{grid-template-columns:1fr}
 }
+
+/* Campaign structure panel (from the All States game plan) */
+.camp-note{color:var(--muted);font-size:13px;margin:-4px 0 12px}
+.camp-note b{color:var(--ink)}
+.shows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.shows div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.shows b{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:13px}
+.shows span{color:var(--muted);text-align:right}
+.lvl{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:10px}
+.lvl.q{border-color:var(--hazard)}
+.lvl .lh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:10px}
+.lvl .lt{font-family:var(--display);font-size:20px;text-transform:uppercase}
+.lvl.q .lt{color:var(--hazard)}
+.lvl .ls{color:var(--muted);font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:grid;gap:2px}
+.step .n{font-family:var(--display);font-size:20px;color:var(--hazard);line-height:1}
+.step .n small{font-family:var(--body);font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-left:4px}
+.step .r{font-size:13px;font-weight:600;text-transform:uppercase}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.flow div{border-left:3px solid var(--hazard);padding:2px 10px;font-size:13px}
+.flow b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pay{margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;background:var(--panel)}
+.pay b{color:var(--hazard)}
+/* "Search my code" lookup: small by default, expands when a code is found */
+.me{margin:14px 0 4px}
+.me form{display:flex;gap:8px;align-items:center}
+.me label{font-family:var(--display);font-size:13px;text-transform:uppercase;color:var(--hazard);white-space:nowrap}
+.me input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-size:16px;padding:8px 12px;text-transform:uppercase}
+.me input::placeholder{text-transform:none}
+.me input:focus-visible{border-color:var(--hazard)}
+.me-out{margin-top:10px;display:grid;gap:12px}
+.mecard{background:var(--panel);border:1px solid var(--hazard);border-radius:6px;padding:14px;display:grid;gap:12px}
+.mecard .mc{font-family:var(--display);font-size:24px;color:var(--hazard);word-break:break-all;line-height:1.1}
+.mecard .mc small{font-family:var(--body);font-size:13px;color:var(--muted);font-weight:600;margin-left:6px}
+.mest{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.mest .url{font-size:12px;color:var(--muted);word-break:break-all}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini>div{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.mini .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.mini .v{font-family:var(--display);font-size:22px;margin-top:2px}
+.mini .v.g{color:var(--good)}
+.mest h3{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 0;font-weight:600}
+.mest ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.mest li span.w{color:var(--muted);font-size:12px}
+.mest .earned{font-weight:700}
+.mest .nx{color:var(--muted);font-size:13px}
+.mest .nx b{color:var(--ink)}
+.sug{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+@media (max-width:640px){.mini{grid-template-columns:1fr 1fr 1fr}.mini .v{font-size:18px}.me label{display:none}.shows,.flow{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -135,6 +185,40 @@ footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);paddin
   <section aria-labelledby="t-totals">
     <h2 id="t-totals">Team totals</h2>
     <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="me" aria-label="Search my code">
+    <form id="meform" autocomplete="off" role="search">
+      <label for="meq">Search my code</label>
+      <input id="meq" type="search" placeholder="Search my code, e.g. SARAHDG" autocapitalize="characters" spellcheck="false" aria-controls="meout">
+    </form>
+    <div class="me-out" id="meout" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="t-camp">
+    <h2 id="t-camp">Campaign structure</h2>
+    <p class="camp-note">Your level = <b>your sales up to Sun 20 Dec</b>. <b>Every sale from Tue 22 Dec</b> counts towards your new rewards, right up to show day. You earn every reward in your own level; new sales don't move you up a level. Your rewards so far are in <a href="#t-win" style="color:var(--hazard)">Incentives</a> below.</p>
+    <div class="shows">
+      <div><b>Perth</b><span>Fri 15 Jan · tickets Mon 11 Jan</span></div>
+      <div><b>Sydney</b><span>Sat 16 Jan · tickets Mon 11 Jan</span></div>
+      <div><b>Brisbane</b><span>Fri 22 Jan · tickets Mon 18 Jan</span></div>
+      <div><b>Melbourne</b><span>Sat 23 Jan · tickets Mon 18 Jan</span></div>
+      <div><b>Adelaide</b><span>Sun 24 Jan · tickets Mon 18 Jan</span></div>
+      <div><b>Holy Priest</b><span>Mon 25 Jan · tickets Fri 22 Jan</span></div>
+    </div>
+    <div class="lvl"><div class="lh"><span class="lt">0–3 sales</span><span class="ls">You can still get in free. Your first 2 sales get you in free.</span></div>
+      <div class="steps"><div class="step"><div class="n">2<small>sales</small></div><div class="r">Free ticket</div></div><div class="step"><div class="n">3<small>sales</small></div><div class="r">After party ticket</div></div><div class="step"><div class="n">4+<small>sales</small></div><div class="r">VIP upgrade</div></div></div></div>
+    <div class="lvl"><div class="lh"><span class="lt">4 sales</span><span class="ls">You're one sale away. One more sale gets you in free.</span></div>
+      <div class="steps"><div class="step"><div class="n">1<small>sale</small></div><div class="r">Free ticket</div></div><div class="step"><div class="n">2<small>sales</small></div><div class="r">After party ticket</div></div><div class="step"><div class="n">3+<small>sales</small></div><div class="r">VIP upgrade</div></div></div></div>
+    <div class="lvl q"><div class="lh"><span class="lt">5+ sales</span><span class="ls">Qualified for payout. Now go for the $100.</span></div>
+      <div class="steps"><div class="step"><div class="n">1<small>sale</small></div><div class="r">VIP upgrade</div></div><div class="step"><div class="n">2<small>sales</small></div><div class="r">After party ticket</div></div><div class="step"><div class="n">3<small>sales</small></div><div class="r">$50 drink tokens</div></div><div class="step"><div class="n">4<small>sales</small></div><div class="r">$100 bonus</div></div><div class="step"><div class="n">5+<small>sales</small></div><div class="r">Free merch item</div></div></div></div>
+    <p class="camp-note">More incentives are on the way. Keep an eye on the chats to see what's up for grabs. Ticket prices went up Sat 26 Dec (GA +$10, VIP +$25); Buy 1 get 1 free and $50 off GA stay, at the new price.</p>
+    <div class="flow">
+      <div><b>1 · Week of the event</b>Tickets &amp; incentive info sent out</div>
+      <div><b>2 · Week after the event</b>Final sales update, sent with your invoice instructions</div>
+      <div><b>3 · Then</b>Submit your invoice to get paid</div>
+    </div>
+    <div class="pay"><span>You need at least <b>5 sales</b> to qualify for payout.</span><span><b>$5</b> per sale for 5–19 sales</span><span><b>$7.50</b> per sale for 20+ sales</span></div>
   </section>
 
   <section aria-labelledby="t-rules">
@@ -237,13 +321,14 @@ const weekIncentive = (label, count, live) => {
    new = tickets sold from Tue 22 Dec. Mon 21 Dec sales are in neither (the graphic doesn't say). Refreshed from the Megatix export. */
 const CAMP = {"LILY5|Melbourne":[5,0],"AVA10DG|Melbourne":[27,8],"SUSANDG|Brisbane":[9,0],"IMMYDG|Brisbane":[3,0],"LACHIM|Perth":[15,0],"JAMEYDG|Melbourne":[5,0],"SARAHLOVESYOUDG|Perth":[4,0],"NIIXDG|Sydney":[5,0],"LENADG|Sydney":[3,0],"IMDYLANDDG|Sydney":[2,0],"XENODG|Sydney":[2,2],"LILADG|Sydney":[2,0],"CAITRDG|Perth":[2,0],"OLDDUCKRAVERSDG|Sydney":[6,5],"TOMSDG|Brisbane":[1,0],"LANIDG|Sydney":[1,0],"MRWAUZERDG|Melbourne":[1,0],"TWISTEDDG|Sydney":[6,1],"RODSTICKDG|Sydney":[4,0],"DJTRAXONDG|Perth":[1,0],"SIENNAFGDG|Melbourne":[2,0],"SPIKELEVAINDG|Melbourne":[2,0],"CHARLYBDG|Brisbane":[1,0],"SR2211DG|Melbourne":[4,0],"CHRISTYLEUNGDG|Sydney":[14,3],"NICSDG|Melbourne":[2,0],"CARMENDG|Perth":[2,0],"TDOGDG|Brisbane":[14,3],"IS4BELXODG|Sydney":[5,0],"PABLORCDG|Melbourne":[2,0],"ALBYDG|Sydney":[1,0],"ELIZABETHDG|Perth":[14,20],"DUNEEDG|Melbourne":[2,0],"EMILYDG|Sydney":[4,2],"YASHIDG|Melbourne":[1,0],"MADISUNDG|Brisbane":[1,0],"ASTERDG|Melbourne":[1,0],"TIGANIDG|Brisbane":[5,2],"XANDERDG|Melbourne":[2,0],"TAYDG|Perth":[1,0],"SHAQDG|Melbourne":[2,0],"SAMDG|Sydney":[1,0],"LAYLADG|Adelaide":[1,0],"KEVINDG|Adelaide":[1,0],"BAMMDG|Sydney":[3,1],"IESHADG|Sydney":[2,0],"SHYDG|Melbourne":[2,0],"EMILEEFDG|Perth":[1,0],"HANNAHMAKDG|Sydney":[2,0],"FRAZERDG|Brisbane":[1,0],"RAMBLRDG|Perth":[0,0],"KICODG|Perth":[0,1],"ZAZADG|Melbourne":[0,1],"FULKRUMDG|Melbourne":[0,1],"ROSELXDG|Sydney":[0,2],"AVA10DG|Sydney":[0,1],"DIPTI10DG|Melbourne":[0,1],"SHAQDG|Brisbane":[0,1],"OCLEIGHDG|Perth":[0,1],"AMBEDG|Brisbane":[0,2],"SCARSYMMDG|Perth":[0,2]};
 const campNew = r => (CAMP[key(r)]||[0,0])[1];
-const campWin = r => {
-  const [lvl,n] = CAMP[key(r)]||[0,0];
-  /* every reward passed within their own level; nobody moves up a level */
-  const L = lvl>=5 ? ["VIP upgrade","After party ticket","$50 drink tokens","$100 bonus","Free merch item"]
+/* reward ladder for a level: index k = reward for the (k+1)th new sale (null = nothing extra on that sale).
+   Everyone earns every reward in their own ladder; nobody moves up a level. */
+const campLadder = lvl => lvl>=5 ? ["VIP upgrade","After party ticket","$50 drink tokens","$100 bonus","Free merch item"]
           : lvl===4 ? ["Free ticket","After party ticket","VIP upgrade"]
           : [null,"Free ticket","After party ticket","VIP upgrade"];
-  const got = L.slice(0,n).filter(Boolean);
+const campWin = r => {
+  const [lvl,n] = CAMP[key(r)]||[0,0];
+  const got = campLadder(lvl).slice(0,n).filter(Boolean);
   return got.length ? got.join(" + ") : null;
 };
 const INCENTIVES = [
@@ -360,6 +445,75 @@ function renderPeople(){
 qEl.addEventListener("input", renderPeople);
 renderPeople();
 document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]"); if(b) copyText(b.dataset.copy,b);});
+
+/* ---------- SEARCH MY CODE (top of Sales tab). Uses the same numbers as the leaderboard and Incentives; only what is already public there. ---------- */
+const meQ = document.getElementById("meq"), meOut = document.getElementById("meout");
+const ME_PEOPLE = (()=>{
+  const byKey = new Map();           /* code|state -> {code,state,name} */
+  ROSTER.forEach(([n,c,st])=>byKey.set(c+"|"+st,{code:c,state:st,name:n}));
+  SALES.forEach(r=>{ if(!byKey.has(key(r))) byKey.set(key(r),{code:r.code,state:r.state,name:r.name}); });
+  const people = new Map();          /* code|first name -> one person across their states */
+  byKey.forEach(e=>{ const k=e.code+"|"+String(e.name).toLowerCase(); if(!people.has(k)) people.set(k,{code:e.code,name:e.name,states:[]}); people.get(k).states.push(e.state); });
+  return [...people.values()];
+})();
+const meNorm = v => v.toUpperCase().replace(/[^A-Z0-9]/g,"");
+const meRow = (code,state) => {
+  const r = SALES.find(x=>x.code===code && x.state===state) || {code,state,tickets:0,last7:0,week:0};
+  const pre = PRE_JOIN[code+"|"+state]||0, own = r.tickets+pre;
+  return {...r,pre,own,bon:Math.floor(own/FREE_EVERY)};
+};
+const meCard = (p, showName) => {
+  const rs = p.states.slice().sort().map(st=>meRow(p.code,st));
+  const multi = rs.length>1;
+  const free = rs.reduce((a,r)=>a+r.bon,0), tix = rs.reduce((a,r)=>a+r.own,0);
+  const blocks = rs.map(r=>{
+    const u = linkFor(r.code,r.state);
+    const toFree = FREE_EVERY - (r.own % FREE_EVERY);
+    return `<div class="mest">
+      <div><span class="pill">${esc(r.state)}</span></div>
+      <span class="url">${esc(u)}</span>
+      <div class="btns"><button class="btn" type="button" data-copy="${esc(u)}">Copy link</button><button class="btn ghost" type="button" data-copy="${esc(r.code)}">Copy code</button><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Open</a></div>
+      <div class="mini">
+        <div><div class="k">Tickets sold</div><div class="v">${r.own}</div></div>
+        <div><div class="k">Last 7 days</div><div class="v">${r.last7}</div></div>
+        <div><div class="k">Free tickets</div><div class="v${r.bon?" g":""}">${r.bon}</div></div>
+      </div>
+      <div class="nx">${r.pre?`Includes <b>${r.pre}</b> sold on your code before joining the team. `:""}1 free ticket for every ${FREE_EVERY} sold${r.own?` · ${toFree} more for your next one`:""}.</div>
+    </div>`;
+  }).join("");
+  /* campaign rewards are worked out once per person: levels and new sales added up across their states (same as the promoter messages) */
+  const lvl = rs.reduce((a,r)=>a+(CAMP[key(r)]||[0,0])[0],0), n = rs.reduce((a,r)=>a+(CAMP[key(r)]||[0,0])[1],0);
+  const lad = campLadder(lvl), got = lad.slice(0,n).filter(Boolean);
+  const j = lad.findIndex((x,i)=>i>=n && x);
+  const next = j<0 ? "You've earned every campaign reward for your level. 🎉" : `Next: <b>${esc(lad[j])}</b> at ${j+1} new ${j+1===1?"sale":"sales"} (${j+1-n} to go).`;
+  const other = [];
+  INCENTIVES.slice(1).forEach(w=>rs.forEach(r=>{ const x=w.win(r); if(x) other.push([w.title+(multi?" · "+r.state:""),x]); }));
+  const camp = `<div class="mest">
+      <h3>Campaign rewards · sales from Tue 22 Dec</h3>
+      <div class="nx">Your level: <b>${lvl>=5?"5+ sales (qualified)":lvl===4?"4 sales":"0–3 sales"}</b> (sales up to Sun 20 Dec) · <b>${n}</b> new ${n===1?"sale":"sales"} so far</div>
+      ${got.length?`<ul>${got.map(g=>`<li class="earned" style="color:var(--good)">✓ ${esc(g)}</li>`).join("")}</ul>`:`<div class="nx">None earned yet.</div>`}
+      <div class="nx">${next}</div>
+      ${other.length?`<h3>Other incentives earned</h3><ul>${other.map(([t,w])=>`<li><span class="earned">${esc(w)}</span> <span class="w">· ${esc(t)}</span></li>`).join("")}</ul>`:""}
+    </div>`;
+  const sum = multi ? `<div class="nx">All your states: <b>${tix}</b> tickets sold · <b>${free}</b> free ${free===1?"ticket":"tickets"} (counted per state, same as the leaderboard)</div>` : "";
+  return `<div class="mecard"><div class="mc">${esc(p.code)}${showName?`<small>${esc(p.name)}</small>`:""}</div>${sum}${blocks}${camp}</div>`;
+};
+function renderMe(){
+  const q = meNorm(meQ.value);
+  if(!q){ meOut.innerHTML=""; return; }
+  const hits = ME_PEOPLE.filter(p=>meNorm(p.code)===q);
+  if(hits.length){
+    const dupName = hits.length>1;
+    meOut.innerHTML = hits.map(p=>meCard(p,dupName)).join("");
+    return;
+  }
+  const sug = q.length>=3 ? ME_PEOPLE.filter(p=>meNorm(p.code).startsWith(q)).map(p=>p.code).filter((c,i,a)=>a.indexOf(c)===i).slice(0,6) : [];
+  meOut.innerHTML = `<div class="mecard" style="border-color:var(--line)"><div class="nx" style="font-size:14px">Code <b>${esc(meQ.value.trim().toUpperCase())}</b> not found. Check the spelling, or message Daniel.</div>
+    ${sug.length?`<div class="sug"><span class="count">Did you mean:</span>${sug.map(c=>`<button class="chip" type="button" data-me="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}</div>`;
+}
+meQ.addEventListener("input", renderMe);
+document.getElementById("meform").addEventListener("submit",e=>e.preventDefault());
+meOut.addEventListener("click",e=>{const b=e.target.closest("[data-me]"); if(b){meQ.value=b.dataset.me; renderMe();}});
 
 function route(){
   const v = location.hash==="#links" ? "links" : "sales";
