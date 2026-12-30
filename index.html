@@ -116,6 +116,8 @@ footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);paddin
 }
 
 /* Campaign structure panel (from the All States game plan) */
+.wkbanner{border:1px solid var(--hazard);border-left-width:6px;border-radius:6px;background:var(--panel);padding:10px 14px;margin:0 0 4px;font-size:14px}
+.wkbanner b{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--hazard);display:block;font-size:13px;letter-spacing:.02em;margin-bottom:2px}
 .camp-note{color:var(--muted);font-size:13px;margin:-4px 0 12px}
 .camp-note b{color:var(--ink)}
 .shows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -194,6 +196,8 @@ footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);paddin
     </form>
     <div class="me-out" id="meout" aria-live="polite"></div>
   </section>
+
+  <div class="wkbanner" id="wkbanner" hidden></div>
 
   <section aria-labelledby="t-camp">
     <h2 id="t-camp">Campaign structure</h2>
@@ -309,7 +313,15 @@ const WEEK_RULES = {
   8:{name:"Cash Bonus", prize:"3+ tickets this week = $50 cash", win:n => n>=3 ? "$50 cash" : null},
   9:{name:"Double Commission", prize:"Double commission on every ticket sold this week", win:n => n>=1 ? "Double commission on "+n+" tix" : null},
   10:{name:"Drink Cards", prize:"1 drink card for every ticket sold this week", win:n => n>=1 ? n+" drink card"+(n>1?"s":"") : null},
+  /* entry to the draw, not a prize won: the winner is drawn by Daniel, one per group chat */
+  11:{name:"Backstage Draw", prize:"5+ sales this week = in the draw for a backstage pass · one winner per group chat · on top of your campaign rewards", draw:5,
+      banner:"Make 5+ sales this week and you're in the draw for a backstage pass. One winner per group chat, on top of your campaign rewards.",
+      win:n => n>=5 ? "In the draw for a backstage pass" : null},
 };
+/* This week's sales are counted per person (all of a code's states added up), like the campaign rewards. The card lists a multi-state code once. */
+const weekByCode = code => SALES.filter(x=>x.code===code).reduce((a,x)=>a+x.week,0);
+const weekFirstState = code => SALES.filter(x=>x.code===code).map(x=>x.state).sort()[0];
+const drawCount = r => r.state===weekFirstState(r.code) ? weekByCode(r.code) : 0;
 const weekIncentive = (label, count, live) => {
   const n = weekNum(label), rule = WEEK_RULES[n];
   const dates = weekDates(label) + (live ? " · this week, updates each refresh" : " · final");
@@ -332,7 +344,9 @@ const campWin = r => {
   return got.length ? got.join(" + ") : null;
 };
 const INCENTIVES = [
-  {title:"Campaign incentive · from 22 Dec to show day", ends:"Every sale from Tue 22 Dec counts · your level = your sales up to Sun 20 Dec",
+  /* this week's incentive (live, updates each refresh); when the week closes, refresh.py moves it into PAST_WEEKS and this entry becomes the next week */
+  {...weekIncentive(WEEK_LABEL, drawCount, true), draw:true},
+  {camp:true, title:"Campaign incentive · from 22 Dec to show day", ends:"Every sale from Tue 22 Dec counts · your level = your sales up to Sun 20 Dec",
    prize:"0–3 sales: 2 new = free ticket · 3 = after party ticket · 4+ = VIP upgrade | 4 sales: 1 new = free ticket · 2 = after party ticket · 3+ = VIP upgrade | 5+ sales: 1 new = VIP upgrade · 2 = after party ticket · 3 = $50 drink tokens · 4 = $100 bonus · 5+ = free merch item. You keep every reward you pass in your own level.",
    win:campWin, by:campNew},
   /* finished cards newest first: weeks ending after 9 Dec, then Group 2 (ended Wed 9 Dec), then older weeks */
@@ -450,6 +464,7 @@ renderPeople();
 document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]"); if(b) copyText(b.dataset.copy,b);});
 
 /* ---------- SEARCH MY CODE (top of Sales tab). Uses the same numbers as the leaderboard and Incentives; only what is already public there. ---------- */
+(()=>{ const wr = WEEK_RULES[weekNum(WEEK_LABEL)]; if(wr && wr.banner){ const el=document.getElementById("wkbanner"); el.innerHTML=`<b>This week · ${esc(wr.name)} · ${esc(weekDates(WEEK_LABEL))}</b>${esc(wr.banner)}`; el.hidden=false; } })();
 const meQ = document.getElementById("meq"), meOut = document.getElementById("meout");
 const ME_PEOPLE = (()=>{
   const byKey = new Map();           /* code|state -> {code,state,name} */
@@ -497,7 +512,7 @@ const meCard = (p, showName) => {
   const j = lad.findIndex((x,i)=>i>=n && x);
   const next = j<0 ? "You've earned every campaign reward for your level. 🎉" : `Next: <b>${esc(lad[j])}</b> at ${j+1} new ${j+1===1?"sale":"sales"} (${j+1-n} to go).`;
   const other = [];
-  INCENTIVES.slice(1).forEach(w=>rs.forEach(r=>{ const x=w.win(r); if(x) other.push([w.title+(multi?" · "+r.state:""),x]); }));
+  INCENTIVES.filter(w=>!w.camp&&!w.draw).forEach(w=>rs.forEach(r=>{ const x=w.win(r); if(x) other.push([w.title+(multi?" · "+r.state:""),x]); }));
   const camp = `<div class="mest">
       <h3>Campaign rewards · sales from Tue 22 Dec</h3>
       <div class="nx">Your level: <b>${lvl>=5?"5+ sales (qualified)":lvl===4?"4 sales":"0–3 sales"}</b> (sales up to Sun 20 Dec) · <b>${n}</b> new ${n===1?"sale":"sales"} so far</div>
@@ -505,8 +520,14 @@ const meCard = (p, showName) => {
       <div class="nx">${next}</div>
       ${other.length?`<h3>Other incentives earned</h3><ul>${other.map(([t,w])=>`<li><span class="earned">${esc(w)}</span> <span class="w">· ${esc(t)}</span></li>`).join("")}</ul>`:""}
     </div>`;
+  const wr = WEEK_RULES[weekNum(WEEK_LABEL)], wk = rs.reduce((a,r)=>a+r.week,0);
+  const draw = wr && wr.draw ? `<div class="mest">
+      <h3>This week's incentive · ${esc(wr.name)} · ${esc(weekDates(WEEK_LABEL))}</h3>
+      <div class="nx"><b>${wk}</b> ${wk===1?"sale":"sales"} this week${multi?" (all your states)":""}</div>
+      <div class="nx">${wk>=wr.draw?`<b style="color:var(--good)">You're in the draw for a backstage pass.</b> One winner per group chat.`:`<b>${wr.draw-wk}</b> more ${wr.draw-wk===1?"sale":"sales"} to get in the draw for a backstage pass (${wr.draw}+ sales this week). One winner per group chat.`}</div>
+    </div>` : "";
   const sum = multi ? `<div class="nx">All your states: <b>${tix}</b> tickets sold · <b>${free}</b> free ${free===1?"ticket":"tickets"} (counted per state, same as the leaderboard)</div>` : "";
-  return `<div class="mecard"><div class="mc">${esc(p.code)}${showName?`<small>${esc(p.name)}</small>`:""}</div>${sum}${blocks}${camp}</div>`;
+  return `<div class="mecard"><div class="mc">${esc(p.code)}${showName?`<small>${esc(p.name)}</small>`:""}</div>${sum}${blocks}${camp}${draw}</div>`;
 };
 function renderMe(){
   const q = meNorm(meQ.value);
