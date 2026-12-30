@@ -114,6 +114,31 @@ footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);paddin
   .srow{grid-template-columns:76px 1fr 100px}
   .week{grid-template-columns:1fr}
 }
+
+/* Campaign structure panel (from the All States game plan) */
+.camp-note{color:var(--muted);font-size:13px;margin:-4px 0 12px}
+.camp-note b{color:var(--ink)}
+.shows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.shows div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.shows b{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:13px}
+.shows span{color:var(--muted);text-align:right}
+.lvl{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:10px}
+.lvl.q{border-color:var(--hazard)}
+.lvl .lh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:10px}
+.lvl .lt{font-family:var(--display);font-size:20px;text-transform:uppercase}
+.lvl.q .lt{color:var(--hazard)}
+.lvl .ls{color:var(--muted);font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:grid;gap:2px}
+.step .n{font-family:var(--display);font-size:20px;color:var(--hazard);line-height:1}
+.step .n small{font-family:var(--body);font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-left:4px}
+.step .r{font-size:13px;font-weight:600;text-transform:uppercase}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.flow div{border-left:3px solid var(--hazard);padding:2px 10px;font-size:13px}
+.flow b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pay{margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;background:var(--panel)}
+.pay b{color:var(--hazard)}
+@media (max-width:640px){.shows,.flow{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -135,6 +160,32 @@ footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);paddin
   <section aria-labelledby="t-totals">
     <h2 id="t-totals">Team totals</h2>
     <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section aria-labelledby="t-camp">
+    <h2 id="t-camp">Campaign structure</h2>
+    <p class="camp-note">Your level = <b>your sales up to Sun 20 Dec</b>. <b>Every sale from Tue 22 Dec</b> counts towards your new rewards, right up to show day. You earn every reward in your own level; new sales don't move you up a level. Your rewards so far are in <a href="#t-win" style="color:var(--hazard)">Incentives</a> below.</p>
+    <div class="shows">
+      <div><b>Perth</b><span>Fri 15 Jan · tickets Mon 11 Jan</span></div>
+      <div><b>Sydney</b><span>Sat 16 Jan · tickets Mon 11 Jan</span></div>
+      <div><b>Brisbane</b><span>Fri 22 Jan · tickets Mon 18 Jan</span></div>
+      <div><b>Melbourne</b><span>Sat 23 Jan · tickets Mon 18 Jan</span></div>
+      <div><b>Adelaide</b><span>Sun 24 Jan · tickets Mon 18 Jan</span></div>
+      <div><b>Holy Priest</b><span>Mon 25 Jan · tickets Fri 22 Jan</span></div>
+    </div>
+    <div class="lvl"><div class="lh"><span class="lt">0–3 sales</span><span class="ls">You can still get in free. Your first 2 sales get you in free.</span></div>
+      <div class="steps"><div class="step"><div class="n">2<small>sales</small></div><div class="r">Free ticket</div></div><div class="step"><div class="n">3<small>sales</small></div><div class="r">After party ticket</div></div><div class="step"><div class="n">4+<small>sales</small></div><div class="r">VIP upgrade</div></div></div></div>
+    <div class="lvl"><div class="lh"><span class="lt">4 sales</span><span class="ls">You're one sale away. One more sale gets you in free.</span></div>
+      <div class="steps"><div class="step"><div class="n">1<small>sale</small></div><div class="r">Free ticket</div></div><div class="step"><div class="n">2<small>sales</small></div><div class="r">After party ticket</div></div><div class="step"><div class="n">3+<small>sales</small></div><div class="r">VIP upgrade</div></div></div></div>
+    <div class="lvl q"><div class="lh"><span class="lt">5+ sales</span><span class="ls">Qualified for payout. Now go for the $100.</span></div>
+      <div class="steps"><div class="step"><div class="n">1<small>sale</small></div><div class="r">VIP upgrade</div></div><div class="step"><div class="n">2<small>sales</small></div><div class="r">After party ticket</div></div><div class="step"><div class="n">3<small>sales</small></div><div class="r">$50 drink tokens</div></div><div class="step"><div class="n">4<small>sales</small></div><div class="r">$100 bonus</div></div><div class="step"><div class="n">5+<small>sales</small></div><div class="r">Free merch item</div></div></div></div>
+    <p class="camp-note">More incentives are on the way. Keep an eye on the chats to see what's up for grabs. Ticket prices went up Sat 26 Dec (GA +$10, VIP +$25); Buy 1 get 1 free and $50 off GA stay, at the new price.</p>
+    <div class="flow">
+      <div><b>1 · Week of the event</b>Tickets &amp; incentive info sent out</div>
+      <div><b>2 · Week after the event</b>Final sales update, sent with your invoice instructions</div>
+      <div><b>3 · Then</b>Submit your invoice to get paid</div>
+    </div>
+    <div class="pay"><span>You need at least <b>5 sales</b> to qualify for payout.</span><span><b>$5</b> per sale for 5–19 sales</span><span><b>$7.50</b> per sale for 20+ sales</span></div>
   </section>
 
   <section aria-labelledby="t-rules">
