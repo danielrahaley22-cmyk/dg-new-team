@@ -358,18 +358,21 @@ document.getElementById("asof").textContent = AS_OF;
 
 const rows = SALES.filter(r=>r.tickets>0).map(r=>{const pre=PRE_JOIN[r.code+"|"+r.state]||0, own=r.tickets+pre; return {...r,pre,own,comm:commission(own),bon:Math.floor(own/FREE_EVERY)};})
   .sort((a,b)=>b.own-a.own || b.last7-a.last7 || a.code.localeCompare(b.code));
+/* Team manager (Daniel): ranked on the leaderboard by tickets, but kept out of team totals, state split and every incentive. */
+const mgrRow = typeof MANAGER!=="undefined" && MANAGER.tickets>0 ? {...MANAGER,pre:0,own:MANAGER.tickets,bon:0,week:0,mgr:true} : null;
+const boardRows = (mgrRow ? [...rows,mgrRow] : rows).sort((a,b)=>b.own-a.own || b.last7-a.last7 || a.code.localeCompare(b.code));
 const tot = rows.reduce((a,r)=>({t:a.t+r.tickets,l:a.l+r.last7,w:a.w+r.week}),{t:0,l:0,w:0});
 
 document.getElementById("tiles").innerHTML = [
   ["Tickets sold", tot.t, tot.l+" in the last 7 days · "+tot.w+" in "+WEEK_LABEL, true],
-  ["Promoters selling", rows.length, "", false]
+  ["Promoters selling", rows.length, mgrRow?"Team manager's own sales aren't counted in these totals":"", false]
 ].map(([k,v,n,hl])=>`<div class="tile${hl?" hl":""}"><div class="k">${k}</div><div class="v">${v}</div>${n?`<div class="n">${n}</div>`:""}</div>`).join("");
 
-document.getElementById("board").innerHTML = rows.map((r,i)=>{
-  const bon = `<span class="${r.bon>0?"earned":""}">${r.bon}</span>`;
+document.getElementById("board").innerHTML = boardRows.map((r,i)=>{
+  const bon = r.mgr ? `<span class="code">–</span>` : `<span class="${r.bon>0?"earned":""}">${r.bon}</span>`;
   return `<tr class="${i<3?"top":""}">
     <td class="rank">${i+1}</td>
-    <td><div class="name">${esc(r.code)}</div><span class="pill">${esc(r.state)}</span></td>
+    <td><div class="name">${esc(r.code)}</div><span class="pill">${esc(r.state)}</span>${r.mgr?` <span class="pill vip">Team manager</span>`:""}</td>
     <td class="num">${r.own}${r.pre?`<div class="code">${r.pre} before joining</div>`:""}</td>
     <td class="num">${r.last7}</td>
     <td class="num">${bon}</td></tr>`;
@@ -455,15 +458,22 @@ const ME_PEOPLE = (()=>{
   const people = new Map();          /* code|first name -> one person across their states */
   byKey.forEach(e=>{ const k=e.code+"|"+String(e.name).toLowerCase(); if(!people.has(k)) people.set(k,{code:e.code,name:e.name,states:[]}); people.get(k).states.push(e.state); });
   return [...people.values()];
-})();
+})().concat(typeof MANAGER!=="undefined" ? [{code:MANAGER.code,name:MANAGER.name,states:[MANAGER.state],mgr:true}] : []);
 const meNorm = v => v.toUpperCase().replace(/[^A-Z0-9]/g,"");
 const meRow = (code,state) => {
+  if(typeof MANAGER!=="undefined" && code===MANAGER.code && state===MANAGER.state) return {...MANAGER,pre:0,own:MANAGER.tickets,bon:0,week:0,mgr:true};
   const r = SALES.find(x=>x.code===code && x.state===state) || {code,state,tickets:0,last7:0,week:0};
   const pre = PRE_JOIN[code+"|"+state]||0, own = r.tickets+pre;
   return {...r,pre,own,bon:Math.floor(own/FREE_EVERY)};
 };
 const meCard = (p, showName) => {
   const rs = p.states.slice().sort().map(st=>meRow(p.code,st));
+  if(p.mgr){ const r=rs[0], u=linkFor(r.code,r.state);
+    return `<div class="mecard"><div class="mc">${esc(p.code)}<small>Team manager</small></div><div class="mest">
+      <div><span class="pill">${esc(r.state)}</span></div><span class="url">${esc(u)}</span>
+      <div class="btns"><button class="btn" type="button" data-copy="${esc(u)}">Copy link</button><button class="btn ghost" type="button" data-copy="${esc(r.code)}">Copy code</button><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Open</a></div>
+      <div class="mini" style="grid-template-columns:1fr 1fr"><div><div class="k">Tickets sold</div><div class="v">${r.own}</div></div><div><div class="k">Last 7 days</div><div class="v">${r.last7}</div></div></div>
+      <div class="nx">This is the team manager's own code. It's on the leaderboard but isn't part of the team totals, and no rewards or incentives apply to it.</div></div></div>`; }
   const multi = rs.length>1;
   const free = rs.reduce((a,r)=>a+r.bon,0), tix = rs.reduce((a,r)=>a+r.own,0);
   const blocks = rs.map(r=>{
