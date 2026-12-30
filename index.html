@@ -239,14 +239,16 @@ const CAMP = {"LILY5|Melbourne":[5,0],"AVA10DG|Melbourne":[27,8],"SUSANDG|Brisba
 const campNew = r => (CAMP[key(r)]||[0,0])[1];
 const campWin = r => {
   const [lvl,n] = CAMP[key(r)]||[0,0];
-  if (n<1) return null;
-  if (lvl>=5) return n>=5 ? "Free merch item" : n===4 ? "$100 bonus" : n===3 ? "$50 drink tokens" : n===2 ? "After party ticket" : "VIP upgrade";
-  if (lvl===4) return n>=3 ? "VIP upgrade" : n===2 ? "After party ticket" : "Free ticket";
-  return n>=4 ? "VIP upgrade" : n===3 ? "After party ticket" : n===2 ? "Free ticket" : null;
+  /* every reward passed within their own level; nobody moves up a level */
+  const L = lvl>=5 ? ["VIP upgrade","After party ticket","$50 drink tokens","$100 bonus","Free merch item"]
+          : lvl===4 ? ["Free ticket","After party ticket","VIP upgrade"]
+          : [null,"Free ticket","After party ticket","VIP upgrade"];
+  const got = L.slice(0,n).filter(Boolean);
+  return got.length ? got.join(" + ") : null;
 };
 const INCENTIVES = [
   {title:"Campaign incentive · from 22 Dec to show day", ends:"Every sale from Tue 22 Dec counts · your level = your sales up to Sun 20 Dec",
-   prize:"0–3 sales: 2 new = free ticket · 3 = after party ticket · 4+ = VIP upgrade | 4 sales: 1 new = free ticket · 2 = after party ticket · 3+ = VIP upgrade | 5+ sales: 1 new = VIP upgrade · 2 = after party ticket · 3 = $50 drink tokens · 4 = $100 bonus · 5+ = free merch item",
+   prize:"0–3 sales: 2 new = free ticket · 3 = after party ticket · 4+ = VIP upgrade | 4 sales: 1 new = free ticket · 2 = after party ticket · 3+ = VIP upgrade | 5+ sales: 1 new = VIP upgrade · 2 = after party ticket · 3 = $50 drink tokens · 4 = $100 bonus · 5+ = free merch item. You keep every reward you pass in your own level.",
    win:campWin, by:campNew},
   /* finished cards newest first: weeks ending after 9 Dec, then Group 2 (ended Wed 9 Dec), then older weeks */
   ...PAST_WEEKS.filter(w=>weekNum(w.label)>=8).map(w=>weekIncentive(w.label, r=>w.counts[key(r)]||0, false)),
