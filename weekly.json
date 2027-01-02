@@ -60,7 +60,7 @@
   "ZAZADG|Melbourne": 1
  },
  "last_refresh": {
-  "at": "2027-01-01T11:59",
+  "at": "2027-01-02T11:59",
   "tickets": {
    "ALBYDG|Sydney": 1,
    "AMBEDG|Brisbane": 2,
@@ -76,7 +76,7 @@
    "DJTRAXONDG|Perth": 1,
    "DUNEEDG|Melbourne": 2,
    "ELISIADEDG|Adelaide": 2,
-   "ELIZABETHDG|Perth": 40,
+   "ELIZABETHDG|Perth": 44,
    "EMILEEFDG|Perth": 1,
    "EMILYDG|Sydney": 6,
    "FLETCHDG|Sydney": 2,
@@ -92,7 +92,7 @@
    "KEVINDG|Adelaide": 1,
    "KICODG|Perth": 1,
    "LACHIM|Perth": 15,
-   "LANIDG|Sydney": 1,
+   "LANIDG|Sydney": 2,
    "LAYLADG|Adelaide": 1,
    "LENADG|Sydney": 3,
    "LILADG|Sydney": 2,
@@ -122,7 +122,7 @@
    "TDOGDG|Brisbane": 18,
    "TIGANIDG|Brisbane": 8,
    "TOMSDG|Brisbane": 1,
-   "TWISTEDDG|Sydney": 7,
+   "TWISTEDDG|Sydney": 8,
    "XANDERDG|Melbourne": 2,
    "XENODG|Sydney": 4,
    "YASHIDG|Melbourne": 1,
