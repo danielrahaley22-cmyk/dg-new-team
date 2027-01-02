@@ -39,3 +39,9 @@ python3 refresh.py ~/Downloads/"DG Discount Code Sales - New Team.csv" \
 Keep the CSVs in Downloads, never in this folder. Add any `ROSTER MISSING` lines to `ROSTER` in
 `index.html`, check and remove any `ROSTER EXTRA` lines, then `git add -A && git commit -m "..." && git push`.
 `python3 refresh.py --check` runs the privacy scan; the pre-commit hook runs it too.
+
+## Automatic daily refresh (from the Megatix email)
+
+`megatix_email.py` turns the daily Megatix "Order Completed Report" attachment into the export
+`refresh.py` reads, using the Links & codes ROSTER for who counts. A scheduled Claude task runs it
+after the email lands (~12pm Melbourne) and opens a PR for review. Keep the report CSV outside this folder.
